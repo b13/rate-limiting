@@ -1,0 +1,32 @@
+{
+	"name": "b13/rate-limiting",
+	"type": "typo3-cms-extension",
+	"description": "Rate Limiting for TYPO3 pages - Frontend request rate limiting middleware",
+	"homepage": "https://b13.com",
+	"license": ["GPL-2.0-or-later"],
+	"authors": [{
+		"name": "Benni Mack",
+		"email": "benni@b13.com",
+		"role": "Developer"
+	}],
+	"config": {
+		"sort-packages": true
+	},
+	"require": {
+		"typo3/cms-core": "^13.4 || ^14.0",
+		"symfony/rate-limiter": "^7.3"
+	},
+	"require-dev": {
+		"typo3/coding-standards": "0.8"
+	},
+	"extra": {
+		"typo3/cms": {
+			"extension-key": "rate_limiting"
+		}
+	},
+	"autoload": {
+		"psr-4": {
+			"B13\\RateLimiting\\": "Classes/"
+		}
+	}
+}

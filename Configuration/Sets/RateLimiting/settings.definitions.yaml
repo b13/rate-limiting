@@ -1,0 +1,104 @@
+categories:
+  rateLimiting:
+    label: 'Rate Limiting'
+
+settings:
+  rateLimiting.enabled:
+    type: bool
+    label: 'Enable Rate Limiting'
+    default: false
+    category: rateLimiting
+    description: |
+      Enable rate limiting for frontend requests.
+
+      When enabled, requests will be limited based on the configured settings below.
+
+  rateLimiting.limit:
+    type: int
+    label: 'Request Limit'
+    default: 10
+    category: rateLimiting
+    description: |
+      Maximum number of allowed requests within the specified interval.
+
+      Example: 100 requests per minute
+
+  rateLimiting.interval:
+    type: string
+    label: 'Time Interval'
+    default: '1 minute'
+    category: rateLimiting
+    description: |
+      Time interval for the rate limit.
+
+      Supported formats: "X seconds", "X minutes", "X hours"
+      Examples: "1 minute", "30 seconds", "1 hour"
+
+  rateLimiting.ipMaskLength:
+    type: int
+    label: 'IP Address Mask Length'
+    default: 0
+    category: rateLimiting
+    description: |
+      Number of IP address blocks to use for rate limiting (0 = use full IP).
+
+      For IPv4:
+      - 0: Full IP (e.g., 192.168.1.100)
+      - 2: First 2 blocks (e.g., 192.168.0.0)
+      - 3: First 3 blocks (e.g., 192.168.1.0)
+
+      For IPv6:
+      - 0: Full IP
+      - 3: First 3 blocks
+
+      This is useful for rate limiting behind proxies or shared IPs.
+
+  rateLimiting.urlPatterns:
+    type: stringlist
+    label: 'URL Patterns'
+    default: []
+    category: rateLimiting
+    description: |
+      List of URL patterns to match for rate limiting (empty = all requests).
+
+      If specified, only requests containing these patterns will be rate limited.
+      Patterns are matched against the full URL and query string.
+
+      Examples:
+      - "tx_solr" (matches Solr extension requests)
+      - "tx_form" (matches Form extension requests)
+      - "/api/" (matches API endpoints)
+
+  rateLimiting.methods:
+    type: stringlist
+    label: 'HTTP Methods'
+    default: []
+    category: rateLimiting
+    description: |
+      List of HTTP methods to rate limit (empty = all methods).
+
+      If specified, only requests with these methods will be rate limited.
+
+      Examples:
+      - POST
+      - PUT
+      - DELETE
+      - GET
+
+  rateLimiting.userAgentPatterns:
+    type: stringlist
+    label: 'User-Agent Patterns'
+    default: []
+    category: rateLimiting
+    description: |
+      List of User-Agent patterns to match for rate limiting (empty = all user agents).
+
+      If specified, only requests with matching User-Agent headers will be rate limited.
+      Supports both simple string matching and wildcard patterns (* and ?).
+
+      Examples:
+      - "Googlebot" (matches Google's crawler)
+      - "bot" (matches any user agent containing "bot")
+      - "*crawler*" (wildcard matching for any crawler)
+      - "curl*" (matches curl and similar tools)
+      - "Python-*" (matches Python HTTP clients)

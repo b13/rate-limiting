@@ -1,0 +1,15 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  B13\RateLimiting\:
+    resource: '../Classes/*'
+
+  B13\RateLimiting\Middleware\RateLimitingMiddleware:
+    public: true
+
+  B13\RateLimiting\Service\RateLimiterService:
+    public: true
+    shared: false

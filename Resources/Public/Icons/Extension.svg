@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+	<path fill="#FF8700" d="M0 0h64v64H0z"/>
+
+	<!-- Gauge/meter background -->
+	<path fill="#FFF" opacity="0.3" d="M32 18c-7.73 0-14 6.27-14 14 0 5.15 2.79 9.65 6.94 12.09L26 46h12l1.06-1.91C43.21 41.65 46 37.15 46 32c0-7.73-6.27-14-14-14z"/>
+
+	<!-- Gauge segments (rate limit visualization) -->
+	<path fill="#FFF" opacity="0.5" d="M22.5 32c0-5.25 4.25-9.5 9.5-9.5s9.5 4.25 9.5 9.5c0 3.5-1.9 6.55-4.73 8.18l-1.27-2.18c2.02-1.16 3.38-3.33 3.38-5.82 0-3.73-3.02-6.75-6.75-6.75s-6.75 3.02-6.75 6.75c0 2.49 1.36 4.66 3.38 5.82l-1.27 2.18C24.4 38.55 22.5 35.5 22.5 32z"/>
+
+	<!-- Warning indicator bars -->
+	<rect fill="#FFF" x="30.5" y="28" width="3" height="6" rx="1"/>
+	<rect fill="#FFF" x="30.5" y="36" width="3" height="2" rx="1"/>
+
+	<!-- Speed limit sign octagon outline -->
+	<path fill="#FFF" d="M32 14c-1.2 0-2.34.15-3.43.41l-.57-.98c1.3-.28 2.64-.43 4-.43 9.94 0 18 8.06 18 18 0 1.36-.15 2.7-.43 4l-.98-.57c.26-1.09.41-2.23.41-3.43 0-8.84-7.16-16-16-16z"/>
+
+	<!-- Clock/time representation (3 dots) -->
+	<circle fill="#FFF" cx="24" cy="24" r="1.5"/>
+	<circle fill="#FFF" cx="32" cy="20" r="1.5"/>
+	<circle fill="#FFF" cx="40" cy="24" r="1.5"/>
+
+	<!-- Bottom base/platform -->
+	<path fill="#FFF" d="M26 46h12v2H26z"/>
+	<path fill="#FFF" opacity="0.5" d="M24 48h16v1.5c0 .83-.67 1.5-1.5 1.5h-13c-.83 0-1.5-.67-1.5-1.5V48z"/>
+</svg>
