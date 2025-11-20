@@ -36,11 +36,13 @@ class RateLimiterService
             return null;
         }
 
+        // get configuration as a plain array, as array subkeys are not correctly returned (at least with TYPO3 12)
+        $settingsArray = $settings->get('rateLimiting');
         // Get configuration from site settings
         $limit = (int)($settings->get('rateLimiting.limit') ?? 100);
         $interval = $settings->get('rateLimiting.interval') ?? '1 minute';
         $ipMaskLength = (int)($settings->get('rateLimiting.ipMaskLength') ?? 0);
-        $urlPatterns = $settings->get('rateLimiting.urlPatterns') ?? [];
+        $urlPatterns = $settingsArray['urlPatterns'] ?? [];
         $methods = $settings->get('rateLimiting.methods') ?? [];
         $userAgentPatterns = $settings->get('rateLimiting.userAgentPatterns') ?? [];
 
