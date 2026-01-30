@@ -13,7 +13,7 @@
 		"sort-packages": true
 	},
 	"require": {
-		"typo3/cms-core": "^12.4",
+		"typo3/cms-core": "^12.4 || ^13.4",
 		"symfony/rate-limiter": "^6.4"
 	},
 	"require-dev": {
