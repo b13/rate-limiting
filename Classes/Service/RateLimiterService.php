@@ -12,10 +12,12 @@ declare(strict_types=1);
 
 namespace B13\RateLimiting\Service;
 
+use B13\RateLimiting\Event\LimiterRuleEvent;
 use Psr\Http\Message\ServerRequestInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autoconfigure;
 use Symfony\Component\RateLimiter\LimiterInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactory as SymfonyRateLimiterFactory;
+use TYPO3\CMS\Core\EventDispatcher\EventDispatcher;
 use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\RateLimiter\Storage\CachingFrameworkStorage;
 use TYPO3\CMS\Core\Site\Entity\Site;
@@ -27,6 +29,10 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 #[Autoconfigure(public: true, shared: false)]
 class RateLimiterService
 {
+    public function __construct(protected readonly EventDispatcher $eventDispatcher)
+    {
+    }
+
     public function createRateLimiter(ServerRequestInterface $request, Site $site): ?LimiterInterface
     {
         $settings = $site->getSettings();
@@ -36,11 +42,13 @@ class RateLimiterService
             return null;
         }
 
+        // get configuration as a plain array, as array subkeys are not correctly returned (at least with TYPO3 12)
+        $settingsArray = $settings->get('rateLimiting');
         // Get configuration from site settings
         $limit = (int)($settings->get('rateLimiting.limit') ?? 100);
         $interval = $settings->get('rateLimiting.interval') ?? '1 minute';
         $ipMaskLength = (int)($settings->get('rateLimiting.ipMaskLength') ?? 0);
-        $urlPatterns = $settings->get('rateLimiting.urlPatterns') ?? [];
+        $urlPatterns = $settingsArray['urlPatterns'] ?? [];
         $methods = $settings->get('rateLimiting.methods') ?? [];
         $userAgentPatterns = $settings->get('rateLimiting.userAgentPatterns') ?? [];
 
@@ -67,19 +75,32 @@ class RateLimiterService
             $remoteIp = $this->maskIpAddress($remoteIp, $ipMaskLength);
         }
 
+        $shouldLimit = $this->eventDispatcher->dispatch(
+            new LimiterRuleEvent($request)
+        )->getShouldLimit();
+
+        if (!$shouldLimit) {
+            return null;
+        }
+
         $limiterId = sha1('typo3-rate-limiting-' . $site->getIdentifier());
 
         $config = [
             'id' => $limiterId,
             'policy' => 'sliding_window',
-            'limit' => $limit,
+            'limit' => max($limit, 1),
             'interval' => $interval,
         ];
 
         $storage = GeneralUtility::makeInstance(CachingFrameworkStorage::class);
         $limiterFactory = new SymfonyRateLimiterFactory($config, $storage);
 
-        return $limiterFactory->create($remoteIp);
+        $limiter = $limiterFactory->create($remoteIp);
+        // a limit of 0 is not allowed, but we can create one with 1 and immediately consume that token as a workaround
+        if ($limit === 0) {
+            $limiter->consume();
+        }
+        return $limiter;
     }
 
     /**
