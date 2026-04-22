@@ -16,6 +16,9 @@ on the `symfony/rate-limiting` component.
 - **IP masking**: Group requests by IP blocks (useful for proxies or shared IPs)
 - **Caching Framework storage**: Uses TYPO3's Caching Framework for persistence
 - **Site-specific configuration**: Configure different limits per TYPO3 site
+- **DB logging**: Every blocked request is written to `tx_rate_limiting_log`
+- **Enrichment event**: A PSR-14 event lets any extension add extra fields to the log entry
+- **Configurable 429 page**: Uses the site's error handler for status 429 when configured
 
 ## Installation
 
@@ -151,6 +154,94 @@ settings:
       - 'Python-*'
       - 'PostmanRuntime*'
 ```
+
+## Logging
+
+DB logging is **disabled by default**. Enable it per site via the `rateLimiting.logging` setting:
+
+```yaml
+settings:
+  rateLimiting:
+    enabled: true
+    logging: true
+```
+
+Every request that hits the rate limit is then written to the `tx_rate_limiting_log` database table with
+the following fields:
+
+| Field        | Description                                 |
+|--------------|---------------------------------------------|
+| `ip`         | Remote IP address                           |
+| `timestamp`  | Unix timestamp of the blocked request       |
+| `time`       | Human-readable datetime (Y-m-d H:i:s)      |
+| `domain`     | Host from the request URI                   |
+| `query`      | JSON-encoded query parameters               |
+| `user_agent` | User-Agent header                           |
+
+Log entries are automatically cleaned up after 90 days when TYPO3's
+**Table garbage collection** scheduler task is active.
+
+### Enriching log entries with custom fields
+
+Before writing to the database the middleware dispatches a
+`B13\RateLimiting\Event\RateLimitExceededEvent`. Any event listener can call
+`addLogField(string $key, mixed $value)` to inject additional columns into the
+log record. The column must already exist in the table (add it via your
+extension's `ext_tables.sql`).
+
+**Example: store the visitor's country**
+
+1. Extend the table in your extension's `ext_tables.sql`:
+
+```sql
+CREATE TABLE tx_rate_limiting_log (
+    country varchar(12) default '' not null
+);
+```
+
+2. Register an event listener (TYPO3 13+):
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace Vendor\MyExtension\EventListener;
+
+use B13\RateLimiting\Event\RateLimitExceededEvent;
+use TYPO3\CMS\Core\Attribute\AsEventListener;
+use TYPO3\CMS\Core\Http\NormalizedParams;
+
+#[AsEventListener]
+class EnrichRateLimitLogEntry
+{
+    public function __invoke(RateLimitExceededEvent $event): void
+    {
+        $normalizedParams = $event->getRequest()->getAttribute('normalizedParams')
+            ?? NormalizedParams::createFromRequest($event->getRequest());
+
+        // Resolve the country by whichever means fits your project, then:
+        $event->addLogField('country', $this->resolveCountry($normalizedParams->getRemoteAddress()));
+    }
+
+    private function resolveCountry(string $ip): string
+    {
+        // your geo-IP lookup here
+        return '';
+    }
+}
+```
+
+The listener is auto-registered through `autoconfigure: true` in `Services.yaml` and the
+`#[AsEventListener]` attribute — no further configuration required.
+
+### Customising the 429 response
+
+By default the middleware returns a plain TYPO3 error page for HTML requests and a JSON response
+for requests that send `Accept: application/json`.
+
+To serve a fully styled error page, configure a **Page error handler** for HTTP status **429**
+in the site module. The middleware will automatically delegate to that handler when it is present.
 
 ## License
 

@@ -53,6 +53,20 @@ settings:
 
       This is useful for rate limiting behind proxies or shared IPs.
 
+  rateLimiting.logging:
+    type: bool
+    label: 'Enable DB Logging'
+    default: false
+    category: rateLimiting
+    description: |
+      Log every rate-limited request to the tx_rate_limiting_log database table.
+
+      When enabled, each blocked request is recorded with IP, timestamp, domain,
+      query parameters, and User-Agent. The log is cleaned up after 90 days by the
+      Table garbage collection scheduler task.
+
+      Use the RateLimitExceededEvent to enrich log entries with additional fields.
+
   rateLimiting.urlPatterns:
     type: stringlist
     label: 'URL Patterns'
