@@ -67,6 +67,23 @@ settings:
 
       Use the RateLimitExceededEvent to enrich log entries with additional fields.
 
+  rateLimiting.excludedIps:
+    type: stringlist
+    label: 'Excluded IP Addresses'
+    default: []
+    category: rateLimiting
+    description: |
+      List of IP addresses or CIDR ranges that are excluded from rate limiting.
+
+      Requests from these IPs will always be passed through regardless of any
+      other rate limiting settings.
+
+      Examples:
+      - "127.0.0.1" (localhost)
+      - "192.168.1.0/24" (entire subnet)
+      - "10.0.0.0/8" (private network)
+      - "2001:db8::/32" (IPv6 range)
+
   rateLimiting.urlPatterns:
     type: stringlist
     label: 'URL Patterns'

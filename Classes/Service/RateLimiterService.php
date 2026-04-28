@@ -62,6 +62,12 @@ class RateLimiterService
         $normalizedParams = $request->getAttribute('normalizedParams') ?? NormalizedParams::createFromRequest($request);
         $remoteIp = $normalizedParams->getRemoteAddress();
 
+        // Skip rate limiting for excluded IPs (supports CIDR notation)
+        $excludedIps = $settings->get('rateLimiting.excludedIps') ?? [];
+        if (!empty($excludedIps) && GeneralUtility::cmpIP($remoteIp, implode(',', $excludedIps))) {
+            return null;
+        }
+
         // Apply IP mask if configured
         if ($ipMaskLength > 0) {
             $remoteIp = $this->maskIpAddress($remoteIp, $ipMaskLength);
