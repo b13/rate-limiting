@@ -6,7 +6,7 @@
 	"license": ["GPL-2.0-or-later"],
 	"authors": [{
 		"name": "Benni Mack",
-		"email": "benni@b13.com",
+		"email": "typo3@b13.com",
 		"role": "Developer"
 	}],
 	"config": {
@@ -14,7 +14,7 @@
 	},
 	"require": {
 		"typo3/cms-core": "^13.4 || ^14.0",
-		"symfony/rate-limiter": "^7.3"
+		"symfony/rate-limiter": "^7.3 || ^8.0"
 	},
 	"require-dev": {
 		"typo3/coding-standards": "^0.8"
