@@ -2,7 +2,12 @@
 	"name": "b13/rate-limiting",
 	"type": "typo3-cms-extension",
 	"description": "Rate Limiting for TYPO3 pages - Frontend request rate limiting middleware",
-	"homepage": "https://b13.com",
+	"homepage": "https://b13.com/typo3-extensions?utm_source=packagist&utm_medium=referral&utm_campaign=rate-limiting",
+	"support": {
+		"docs": "https://github.com/b13/rate-limiting#readme",
+		"source": "https://github.com/b13/rate-limiting",
+		"issues": "https://github.com/b13/rate-limiting/issues"
+	},
 	"license": ["GPL-2.0-or-later"],
 	"authors": [{
 		"name": "Benni Mack",
